@@ -6,6 +6,9 @@ Designed for responsive execution across desktop and mobile browsers, supporting
 
 Play at [2048reimagined.pages.dev](https://2048reimagined.pages.dev/) or [farhan-real.github.io/2048Reimagined-Web](https://farhan-real.github.io/2048Reimagined-Web/)
 
+> [!IMPORTANT]
+> Disable the "Dark Reader" extension, as it causes UI problems
+
 ---
 
 ## Screenshots
