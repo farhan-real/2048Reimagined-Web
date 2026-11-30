@@ -124,7 +124,6 @@ Themes: Pastel Rainbow, Pastel Pink, Nordic Frost, Classic Sand, The Void (True 
 |   `-- ui/             # View controllers, theme selectors, and settings bindings
 |-- music/              # Curated 192kbps chiptune soundtrack files
 |-- previews/           # Scalable theme reference SVGs
-|-- ai.md               # Repository standards and development instructions
 |-- index.html          # Application entry point and layout structure
 |-- manifest.json       # Web app install manifest and metadata
 `-- sw.js               # Service Worker for offline caching
