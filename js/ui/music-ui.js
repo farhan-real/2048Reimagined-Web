@@ -124,14 +124,20 @@
       if (this.vinylDisc) this.vinylDisc.classList.toggle('playing', isPlaying);
       if (this.landscapeVinyl) this.landscapeVinyl.classList.toggle('playing', isPlaying);
 
-      const playSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>`;
-      const pauseSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
-      const landPlaySvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>`;
-      const landPauseSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
+      const playSvg = `<svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>`;
+      const pauseSvg = `<svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
+      const landPlaySvg = `<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>`;
+      const landPauseSvg = `<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
 
-      if (this.btnPlay) this.btnPlay.innerHTML = isPlaying ? pauseSvg : playSvg;
+      if (this.btnPlay) {
+        this.btnPlay.innerHTML = isPlaying ? pauseSvg : playSvg;
+        this.btnPlay.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+      }
       const landPlay = document.getElementById('btn-landscape-play');
-      if (landPlay) landPlay.innerHTML = isPlaying ? landPauseSvg : landPlaySvg;
+      if (landPlay) {
+        landPlay.innerHTML = isPlaying ? landPauseSvg : landPlaySvg;
+        landPlay.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+      }
     }
 
     updateProgress(currentTime, duration) {
@@ -150,27 +156,56 @@
       if (!window.MusicData || !window.musicEngine) return;
       const allTracks = window.MusicData.getAvailableTracks();
       this.tempSelectedTrackIds = [...new Set(window.musicEngine.activePlaylist.map(t => t.id))];
-      this.checklistContainer.innerHTML = "";
+      this.checklistContainer.replaceChildren();
 
       allTracks.forEach(t => {
+        const isChecked = this.tempSelectedTrackIds.includes(t.id);
         const row = document.createElement('div');
-        row.className = "track-select-item" + (this.tempSelectedTrackIds.includes(t.id) ? " selected" : "");
-        row.innerHTML = `
-          <div class="track-item-info"><span class="track-item-title">${t.title}</span><span class="track-item-artist">${t.artistText}</span></div>
-          <label class="switch" style="pointer-events: none;"><input type="checkbox" ${this.tempSelectedTrackIds.includes(t.id) ? "checked" : ""}><span class="switch-slider"></span></label>
-        `;
-        row.addEventListener('click', () => {
-          const input = row.querySelector('input');
-          if (this.tempSelectedTrackIds.includes(t.id)) {
-            this.tempSelectedTrackIds = this.tempSelectedTrackIds.filter(id => id !== t.id);
-            input.checked = false;
-            row.classList.remove('selected');
+        row.className = "track-select-item" + (isChecked ? " selected" : "");
+
+        const info = document.createElement('div');
+        info.className = "track-item-info";
+        const titleSpan = document.createElement('span');
+        titleSpan.className = "track-item-title";
+        titleSpan.textContent = t.title;
+        const artistSpan = document.createElement('span');
+        artistSpan.className = "track-item-artist";
+        artistSpan.textContent = t.artistText;
+        info.append(titleSpan, artistSpan);
+
+        const switchLabel = document.createElement('label');
+        switchLabel.className = "switch";
+        const input = document.createElement('input');
+        input.type = "checkbox";
+        input.checked = isChecked;
+        input.setAttribute('aria-label', `${t.title} by ${t.artistText}`);
+        const slider = document.createElement('span');
+        slider.className = "switch-slider";
+        switchLabel.append(input, slider);
+
+        row.append(info, switchLabel);
+
+        const syncTrackToggle = (checked) => {
+          if (checked) {
+            if (!this.tempSelectedTrackIds.includes(t.id)) {
+              this.tempSelectedTrackIds.push(t.id);
+            }
           } else {
-            this.tempSelectedTrackIds.push(t.id);
-            input.checked = true;
-            row.classList.add('selected');
+            this.tempSelectedTrackIds = this.tempSelectedTrackIds.filter(id => id !== t.id);
           }
+          input.checked = checked;
+          row.classList.toggle('selected', checked);
+        };
+
+        input.addEventListener('change', () => {
+          syncTrackToggle(input.checked);
         });
+
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('label.switch')) return;
+          syncTrackToggle(!input.checked);
+        });
+
         this.checklistContainer.appendChild(row);
       });
     }
@@ -188,7 +223,11 @@
           }
           const settingsGroup = document.getElementById('group-settings-visualizer-mode');
           if (settingsGroup) {
-            settingsGroup.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === mode));
+            settingsGroup.querySelectorAll('.tab-btn').forEach(b => {
+              const active = b.getAttribute('data-mode') === mode;
+              b.classList.toggle('active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
           }
         });
       });
@@ -197,7 +236,11 @@
     syncVisualizerTabs(mode = "full") {
       const c = document.getElementById('group-visualizer-mode');
       if (c) {
-        c.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-mode') === mode));
+        c.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-mode') === mode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
       }
       const boxCard = document.getElementById('card-box-size');
       if (boxCard) {
@@ -218,7 +261,11 @@
           }
           const settingsBox = document.getElementById('group-settings-visualizer-box-size');
           if (settingsBox) {
-            settingsBox.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-size') === size));
+            settingsBox.querySelectorAll('.tab-btn').forEach(b => {
+              const active = b.getAttribute('data-size') === size;
+              b.classList.toggle('active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
           }
         });
       });
@@ -227,7 +274,11 @@
     syncBoxSizeTabs(size = "medium") {
       const c = document.getElementById('group-visualizer-box-size');
       if (!c) return;
-      c.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-size') === size));
+      c.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-size') === size;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
     }
 
     syncAllMusicControls() {

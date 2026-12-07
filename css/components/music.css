@@ -21,12 +21,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: spinDisc 8s linear infinite;
-  animation-play-state: paused;
 }
 
-.vinyl-disc.playing {
-  animation-play-state: running;
+@media (prefers-reduced-motion: no-preference) {
+  .vinyl-disc {
+    animation: spinDisc 8s linear infinite;
+    animation-play-state: paused;
+  }
+
+  .vinyl-disc.playing {
+    animation-play-state: running;
+  }
 }
 
 .disc-center {
@@ -88,13 +93,28 @@
   height: 5px;
   border-radius: 3px;
   background: var(--empty-cell-bg);
-  outline: none;
 }
 
 .progress-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 14px;
   height: 14px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  box-shadow: 0 0 6px var(--accent-color);
+  cursor: pointer;
+}
+
+.progress-slider::-moz-range-track {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--empty-cell-bg);
+}
+
+.progress-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
   border-radius: 50%;
   background: var(--accent-color);
   box-shadow: 0 0 6px var(--accent-color);

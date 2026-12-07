@@ -10,7 +10,6 @@
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  outline: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -130,7 +129,6 @@
   height: 6px;
   border-radius: 3px;
   background: var(--empty-cell-bg);
-  outline: none;
 }
 
 .slider::-webkit-slider-thumb {
@@ -145,6 +143,27 @@
 }
 
 .slider::-webkit-slider-thumb:active {
+  transform: scale(1.25);
+}
+
+.slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--empty-cell-bg);
+}
+
+.slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: var(--text-color);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+  transition: transform 0.1s ease;
+}
+
+.slider::-moz-range-thumb:active {
   transform: scale(1.25);
 }
 
@@ -332,24 +351,33 @@ input:checked + .switch-slider:before {
   }
 
   #modal-settings .modal-scroll-body {
+    --scrollbar-thumb: color-mix(in srgb, var(--accent-color) 45%, var(--card-border));
+    --scrollbar-track: transparent;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px 14px;
     padding: 20px 24px;
     align-content: start;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
-  #modal-settings .modal-scroll-body::-webkit-scrollbar {
-    width: 6px;
-  }
+  @supports not (scrollbar-color: auto) {
+    #modal-settings .modal-scroll-body {
+      scrollbar-width: auto;
+    }
 
-  #modal-settings .modal-scroll-body::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--accent-color) 35%, var(--card-border));
-    border-radius: 6px;
-  }
+    #modal-settings .modal-scroll-body::-webkit-scrollbar {
+      width: 6px;
+    }
 
-  #modal-settings .modal-scroll-body::-webkit-scrollbar-thumb:hover {
-    background: var(--accent-color);
+    #modal-settings .modal-scroll-body::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 6px;
+    }
+
+    #modal-settings .modal-scroll-body::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-color);
+    }
   }
 
   #modal-settings .settings-card {

@@ -290,3 +290,63 @@ body[data-orientation-mode="portrait"] #visualizer-edge-right {
 [data-hide-timer="true"] .gameover-time-row {
   display: none !important;
 }
+
+:where(
+  .icon-btn,
+  .btn-capsule,
+  .theme-dropdown-btn,
+  .close-icon-btn,
+  .tab-btn,
+  .btn-primary,
+  .btn-danger,
+  .settings-action-card,
+  .leaderboard-delete-btn,
+  .control-btn,
+  .overlay-btn,
+  .btn-header-install,
+  .slider,
+  .progress-slider,
+  .dropdown-item,
+  .mode-toggle-btn,
+  .track-select-item,
+  .modal-card
+):focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.switch input:focus-visible + .switch-slider {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .tile,
+  .grid-cell,
+  .score-card,
+  .btn-capsule,
+  .icon-btn,
+  .theme-dropdown-btn,
+  .theme-dropdown-list,
+  .modal-card,
+  .settings-card,
+  .settings-action-card,
+  .leaderboard-item,
+  .track-select-item,
+  .tab-btn.active,
+  .switch-slider {
+    border: 1px solid CanvasText;
+  }
+
+  .tab-btn.active,
+  .btn-primary {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

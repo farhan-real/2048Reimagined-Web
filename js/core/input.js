@@ -91,6 +91,7 @@
         case 'KeyZ': case 'KeyU':       this.engine.undo();        break;
         case 'KeyR':                    this.engine.confirmRestart(); break;
         case 'Space':
+          if (this.isInteractiveElement(e.target)) break;
           e.preventDefault();
           if (window.musicEngine) window.musicEngine.togglePlay();
           break;
@@ -151,7 +152,7 @@
         return true;
       }
       if (this.ui.theme && this.ui.theme.themeDropdownWrapper && this.ui.theme.themeDropdownWrapper.classList.contains('active')) {
-        this.ui.theme.themeDropdownWrapper.classList.remove('active');
+        this.ui.theme.closeDropdown(true);
         return true;
       }
       this.ui.handleExitRequest();

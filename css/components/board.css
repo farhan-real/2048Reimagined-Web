@@ -137,3 +137,14 @@
 .tile[data-value="32768"], .tile[data-value="65536"], .tile[data-value="131072"] {
   background: var(--tsuper-bg); color: var(--tsuper-color); border: var(--tsuper-border); box-shadow: var(--tsuper-glow); text-shadow: var(--tsuper-text-shadow, none);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-moving {
+    transition: none;
+  }
+
+  .tile-new,
+  .tile-merged {
+    animation: none;
+  }
+}

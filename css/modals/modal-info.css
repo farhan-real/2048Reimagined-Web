@@ -133,8 +133,9 @@
   justify-content: center;
   align-items: center;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 200ms ease;
+  transition: opacity 200ms ease, visibility 200ms;
   z-index: 100;
   padding: 24px;
   text-align: center;
@@ -143,6 +144,7 @@
 
 .overlay.active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -203,4 +205,11 @@
   pointer-events: none;
   animation: score-float 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   z-index: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-popup {
+    animation: none;
+    opacity: 0;
+  }
 }

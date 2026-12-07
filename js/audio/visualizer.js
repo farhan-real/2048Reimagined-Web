@@ -33,9 +33,16 @@
       this.trackSeed = 1337;
 
       window.addEventListener('resize', () => this.resize());
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          this.pauseLoop();
+        } else if (this.mode !== "off") {
+          this.start();
+        }
+      });
       this.loadSettings();
       this.resize();
-      this.start();
+      if (!document.hidden) this.start();
     }
 
     loadSettings() {
@@ -145,18 +152,22 @@
     }
 
     start() {
-      if (!this.animationFrameId && this.mode !== "off") {
+      if (!this.animationFrameId && this.mode !== "off" && !document.hidden) {
         this.lastTime = performance.now();
         this.lastFrameTime = this.lastTime;
         this.loop();
       }
     }
 
-    stop() {
+    pauseLoop() {
       if (this.animationFrameId) {
         cancelAnimationFrame(this.animationFrameId);
         this.animationFrameId = null;
       }
+    }
+
+    stop() {
+      this.pauseLoop();
       this.clearAll();
     }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = '2048-reimagined-v34';
+const CACHE_NAME = '2048-reimagined-v35';
 const PRECACHE_ASSETS = [
   './',
   'index.html',

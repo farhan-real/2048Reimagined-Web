@@ -98,6 +98,13 @@
       };
     }
 
+    setGameOverVisible(visible) {
+      if (!this.ui || !this.ui.gameoverOverlay) return;
+      this.ui.gameoverOverlay.classList.toggle('active', visible);
+      this.ui.gameoverOverlay.inert = !visible;
+      this.ui.gameoverOverlay.setAttribute('aria-hidden', String(!visible));
+    }
+
     restart() {
       if (this.pendingCompletedGame) {
         if (window.analytics) {
@@ -119,7 +126,7 @@
 
       this.timer.reset();
       this.timer.resume();
-      this.ui.gameoverOverlay.classList.remove('active');
+      this.setGameOverVisible(false);
       this.particles.clear();
 
       this.spawnTile();
@@ -175,7 +182,7 @@
         this.timer.resume();
       }
 
-      this.ui.gameoverOverlay.classList.remove('active');
+      this.setGameOverVisible(false);
       this.particles.clear();
       this.renderBoardTiles(this.undoState.board);
 
@@ -279,7 +286,7 @@
             if (this.ui.finalTimeEl) {
               this.ui.finalTimeEl.textContent = this.timer.formatTime(this.timer.getElapsedSeconds());
             }
-            this.ui.gameoverOverlay.classList.add('active');
+            this.setGameOverVisible(true);
           }
 
           this.isMoving = false;

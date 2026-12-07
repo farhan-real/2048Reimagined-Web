@@ -55,7 +55,11 @@
         modeGroup.querySelectorAll('.tab-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const mode = btn.getAttribute('data-mode');
-            modeGroup.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === mode));
+            modeGroup.querySelectorAll('.tab-btn').forEach(b => {
+              const active = b.getAttribute('data-mode') === mode;
+              b.classList.toggle('active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
             if (this.settingsBoxCard) this.settingsBoxCard.style.display = (mode === 'box') ? 'flex' : 'none';
             if (window.musicEngine) {
               window.musicEngine.visualizer.setMode(mode);
@@ -71,7 +75,11 @@
         boxGroup.querySelectorAll('.tab-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const size = btn.getAttribute('data-size');
-            boxGroup.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-size') === size));
+            boxGroup.querySelectorAll('.tab-btn').forEach(b => {
+              const active = b.getAttribute('data-size') === size;
+              b.classList.toggle('active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
             if (window.musicEngine) {
               window.musicEngine.visualizer.setBoxSize(size);
               window.musicEngine.saveSettings();
@@ -112,8 +120,11 @@
       if (!container) return;
       container.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
+          container.querySelectorAll('.tab-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
           this.orientationMode = btn.getAttribute('data-orientation') || 'auto';
           this.applyOrientation(this.orientationMode);
         });
@@ -155,8 +166,11 @@
         if (!container) return;
         container.querySelectorAll('.tab-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            container.querySelectorAll('.tab-btn').forEach(b => {
+              const active = b === btn;
+              b.classList.toggle('active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
             const val = parseInt(btn.getAttribute('data-val'));
             cb(val);
             this.parent.triggerHaptic(val);
@@ -217,14 +231,22 @@
       const mode = m.visualizerMode || "full";
       const modeGroup = document.getElementById('group-settings-visualizer-mode');
       if (modeGroup) {
-        modeGroup.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === mode));
+        modeGroup.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.getAttribute('data-mode') === mode;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
       }
       if (this.settingsBoxCard) this.settingsBoxCard.style.display = (mode === 'box') ? 'flex' : 'none';
 
       const boxSize = m.visualizerBoxSize || "medium";
       const boxGroup = document.getElementById('group-settings-visualizer-box-size');
       if (boxGroup) {
-        boxGroup.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-size') === boxSize));
+        boxGroup.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.getAttribute('data-size') === boxSize;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
       }
 
       if (window.sound) { window.sound.enabled = s.soundEnabled; window.sound.setVolume(sfxVol / 100); }
@@ -238,8 +260,9 @@
         const c = document.getElementById(id);
         if (!c) return;
         c.querySelectorAll('.tab-btn').forEach(btn => {
-          if (btn.getAttribute(attr) === String(val)) btn.classList.add('active');
-          else btn.classList.remove('active');
+          const active = btn.getAttribute(attr) === String(val);
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
         });
       };
       syncTab('group-haptic-slide', this.slideHapticVal, 'data-val');

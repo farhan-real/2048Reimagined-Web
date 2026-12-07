@@ -1,4 +1,6 @@
 :root {
+  color-scheme: dark;
+  accent-color: var(--accent-color, #00f0ff);
   --gap: 10px;
   --board-size: clamp(290px, 90vw, 440px);
   --cell-size: calc((var(--board-size) - (var(--gap) * 5)) / 4);

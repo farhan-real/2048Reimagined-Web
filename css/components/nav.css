@@ -114,6 +114,8 @@
 }
 
 .theme-dropdown-list {
+  --scrollbar-thumb: color-mix(in srgb, var(--accent-color) 45%, var(--card-border));
+  --scrollbar-track: transparent;
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -127,29 +129,36 @@
   z-index: 1000;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
   overflow-y: auto;
+  overscroll-behavior: contain;
   max-height: 340px;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--accent-color) 45%, var(--card-border)) transparent;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-.theme-dropdown-list::-webkit-scrollbar {
-  width: 6px;
-}
+@supports not (scrollbar-color: auto) {
+  .theme-dropdown-list {
+    scrollbar-width: auto;
+  }
 
-.theme-dropdown-list::-webkit-scrollbar-track {
-  background: transparent;
-  margin: 4px 0;
-}
+  .theme-dropdown-list::-webkit-scrollbar {
+    width: 6px;
+  }
 
-.theme-dropdown-list::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--accent-color) 40%, var(--card-border));
-  border-radius: 6px;
-}
+  .theme-dropdown-list::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    margin: 4px 0;
+  }
 
-.theme-dropdown-list::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-color);
+  .theme-dropdown-list::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 6px;
+  }
+
+  .theme-dropdown-list::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-color);
+  }
 }
 
 .dropdown-section-header {

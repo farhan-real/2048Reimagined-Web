@@ -19,6 +19,9 @@
     }
 
     initDOMElements() {
+      this.appWrapper = document.getElementById('app-wrapper');
+      this.modalStack = [];
+
       this.scoreEl = document.getElementById('score');
       this.bestEl = document.getElementById('best-score');
       this.timerEl = document.getElementById('game-timer');
@@ -43,6 +46,22 @@
       this.trackSelectorModal = document.getElementById('modal-music-selector');
       this.exitModal = document.getElementById('modal-exit');
       this.confirmActionModal = document.getElementById('modal-confirm-action');
+
+      [
+        this.settingsModal,
+        this.changelogModal,
+        this.creditsModal,
+        this.leaderboardModal,
+        this.musicModal,
+        this.trackSelectorModal,
+        this.exitModal,
+        this.confirmActionModal
+      ].forEach(modal => {
+        if (modal) {
+          modal.inert = true;
+          modal.setAttribute('aria-hidden', 'true');
+        }
+      });
 
       // Modal Triggers
       this.settingsBtn = document.getElementById('btn-open-settings');
@@ -166,18 +185,65 @@
 
     openModal(modalElement) {
       if (!modalElement) return;
+      if (this.modalStack.some(entry => entry.modal === modalElement)) return;
+
+      const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (this.modalStack.length > 0) {
+        const prevTop = this.modalStack[this.modalStack.length - 1];
+        prevTop.modal.inert = true;
+      } else if (this.appWrapper) {
+        this.appWrapper.inert = true;
+      }
+
+      this.modalStack.push({ modal: modalElement, opener });
+      modalElement.inert = false;
+      modalElement.setAttribute('aria-hidden', 'false');
+
       if (window.gameEngine && window.gameEngine.timer) {
         window.gameEngine.timer.setModalBlock(true);
       }
-      requestAnimationFrame(() => modalElement.classList.add('active'));
+
+      requestAnimationFrame(() => {
+        modalElement.classList.add('active');
+        const safeFocus = modalElement.id === 'modal-exit'
+          ? document.getElementById('btn-cancel-exit')
+          : modalElement.id === 'modal-confirm-action'
+            ? document.getElementById('btn-cancel-action')
+            : modalElement.querySelector('.modal-card');
+        if (safeFocus && typeof safeFocus.focus === 'function') {
+          safeFocus.focus({ preventScroll: true });
+        }
+      });
     }
 
     closeModal(modalElement) {
       if (!modalElement) return;
       modalElement.classList.remove('active');
-      const anyOpen = document.querySelector('.modal-overlay.active');
-      if (!anyOpen && window.gameEngine && window.gameEngine.timer) {
-        window.gameEngine.timer.setModalBlock(false);
+      modalElement.setAttribute('aria-hidden', 'true');
+      modalElement.inert = true;
+
+      const idx = this.modalStack.findIndex(entry => entry.modal === modalElement);
+      const removed = idx !== -1 ? this.modalStack.splice(idx, 1)[0] : null;
+
+      if (this.modalStack.length > 0) {
+        const top = this.modalStack[this.modalStack.length - 1];
+        top.modal.inert = false;
+        const restoreTarget = (removed && removed.opener && removed.opener.isConnected && top.modal.contains(removed.opener))
+          ? removed.opener
+          : top.modal.querySelector('.modal-card');
+        if (restoreTarget && typeof restoreTarget.focus === 'function') {
+          restoreTarget.focus({ preventScroll: true });
+        }
+      } else {
+        if (this.appWrapper) {
+          this.appWrapper.inert = false;
+        }
+        if (window.gameEngine && window.gameEngine.timer) {
+          window.gameEngine.timer.setModalBlock(false);
+        }
+        if (removed && removed.opener && removed.opener.isConnected && typeof removed.opener.focus === 'function') {
+          removed.opener.focus({ preventScroll: true });
+        }
       }
     }
 

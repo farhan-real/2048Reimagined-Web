@@ -58,9 +58,9 @@
     });
   });
 
-  const MOON_ICON = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
-  const SUN_ICON = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
-  const WOOD_ICON = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>`;
+  const MOON_ICON = `<svg aria-hidden="true" focusable="false" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+  const SUN_ICON = `<svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+  const WOOD_ICON = `<svg aria-hidden="true" focusable="false" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>`;
 
   class ThemeUI {
     constructor(parentUI) {
@@ -79,6 +79,21 @@
       this.buildDropdown();
     }
 
+    setDropdownOpen(isOpen) {
+      if (!this.themeDropdownWrapper) return;
+      this.themeDropdownWrapper.classList.toggle('active', isOpen);
+      if (this.themeTriggerBtn) {
+        this.themeTriggerBtn.setAttribute('aria-expanded', String(isOpen));
+      }
+    }
+
+    closeDropdown(restoreFocus = false) {
+      this.setDropdownOpen(false);
+      if (restoreFocus && this.themeTriggerBtn) {
+        this.themeTriggerBtn.focus();
+      }
+    }
+
     setupEvents() {
       if (this.themeTriggerBtn) {
         this.themeTriggerBtn.addEventListener('click', (e) => {
@@ -86,15 +101,14 @@
           if (this.themeDropdownList && this.themeDropdownList.children.length === 0) {
             this.buildDropdown();
           }
-          if (this.themeDropdownWrapper) {
-            this.themeDropdownWrapper.classList.toggle('active');
-          }
+          const nextOpen = !(this.themeDropdownWrapper && this.themeDropdownWrapper.classList.contains('active'));
+          this.setDropdownOpen(nextOpen);
         });
       }
 
       document.addEventListener('pointerdown', (e) => {
         if (this.themeDropdownWrapper && !this.themeDropdownWrapper.contains(e.target)) {
-          this.themeDropdownWrapper.classList.remove('active');
+          this.setDropdownOpen(false);
         }
       });
     }
@@ -102,11 +116,12 @@
     buildDropdown(onSelect) {
       if (onSelect) this.onThemeChange = onSelect;
       if (!this.themeDropdownList) return;
-      this.themeDropdownList.innerHTML = "";
+      this.themeDropdownList.replaceChildren();
 
       THEME_SECTIONS.forEach(section => {
         const header = document.createElement('div');
         header.className = "dropdown-section-header";
+        header.setAttribute('role', 'presentation');
         header.textContent = section.category;
         this.themeDropdownList.appendChild(header);
 
@@ -116,6 +131,10 @@
 
           const item = document.createElement('div');
           item.className = "dropdown-item" + (isSelected ? " selected" : "");
+          item.setAttribute('role', 'option');
+          item.setAttribute('aria-selected', String(isSelected));
+          item.setAttribute('tabindex', '0');
+          item.dataset.variantId = variant.id;
 
           const meta = document.createElement('div');
           meta.className = "theme-item-meta";
@@ -132,8 +151,8 @@
             toggle.setAttribute('data-mode', rowMode);
             toggle.innerHTML = `
               <div class="mode-toggle-slider"></div>
-              <button class="mode-toggle-btn mode-btn-dark" aria-label="Dark Mode">${MOON_ICON}</button>
-              <button class="mode-toggle-btn mode-btn-light" aria-label="Light Mode">${SUN_ICON}</button>
+              <button type="button" class="mode-toggle-btn mode-btn-dark" aria-label="${variant.name} Dark Mode" aria-pressed="${rowMode === 'dark'}">${MOON_ICON}</button>
+              <button type="button" class="mode-toggle-btn mode-btn-light" aria-label="${variant.name} Light Mode" aria-pressed="${rowMode === 'light'}">${SUN_ICON}</button>
             `;
 
             toggle.querySelector('.mode-btn-dark').addEventListener('click', (e) => {
@@ -159,24 +178,40 @@
           } else {
             const fixedBadge = document.createElement('div');
             fixedBadge.className = "theme-fixed-badge";
+            fixedBadge.setAttribute('aria-hidden', 'true');
             fixedBadge.innerHTML = variant.badgeType === "wood" ? WOOD_ICON : (variant.darkKey ? MOON_ICON : SUN_ICON);
             meta.appendChild(fixedBadge);
           }
 
           const radio = document.createElement('div');
           radio.className = "radio-indicator";
+          radio.setAttribute('aria-hidden', 'true');
 
           item.appendChild(meta);
           item.appendChild(radio);
 
-          item.addEventListener('click', (e) => {
-            e.stopPropagation();
+          const selectVariant = () => {
             const targetKey = variant.fixedKey || (
               this.preferredMode === "light"
                 ? (variant.lightKey || variant.darkKey)
                 : (variant.darkKey || variant.lightKey)
             );
             this.setTheme(targetKey);
+          };
+
+          item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectVariant();
+          });
+
+          item.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              e.stopPropagation();
+              selectVariant();
+              const nextItem = this.themeDropdownList.querySelector(`.dropdown-item[data-variant-id="${variant.id}"]`);
+              if (nextItem) nextItem.focus();
+            }
           });
 
           this.themeDropdownList.appendChild(item);
@@ -199,6 +234,7 @@
       this.currentTheme = themeKey;
       if (this.themeCurrentLbl) this.themeCurrentLbl.textContent = info.name;
       document.body.setAttribute('data-theme', themeKey);
+      document.documentElement.style.colorScheme = (info.mode === 'light' || themeKey === 'ukiyoe') ? 'light' : 'dark';
       this.buildDropdown();
       if (this.onThemeChange) this.onThemeChange(themeKey);
     }

@@ -53,7 +53,7 @@
     renderChangelog() {
       if (!this.changelogContainer || !window.InfoData) return;
       const logs = window.InfoData.getChangelog();
-      this.changelogContainer.innerHTML = "";
+      this.changelogContainer.replaceChildren();
 
       logs.forEach((log, index) => {
         const box = document.createElement('div');
@@ -86,7 +86,7 @@
     renderCredits() {
       if (!this.creditsContainer || !window.InfoData) return;
       const credits = window.InfoData.getCredits();
-      this.creditsContainer.innerHTML = "";
+      this.creditsContainer.replaceChildren();
 
       credits.forEach(section => {
         const box = document.createElement('div');
