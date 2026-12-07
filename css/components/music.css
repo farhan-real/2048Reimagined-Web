@@ -92,7 +92,8 @@
   width: 100%;
   height: 5px;
   border-radius: 3px;
-  background: var(--empty-cell-bg);
+  background: color-mix(in srgb, var(--text-color) 18%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
 }
 
 .progress-slider::-webkit-slider-thumb {
@@ -108,7 +109,8 @@
 .progress-slider::-moz-range-track {
   height: 5px;
   border-radius: 3px;
-  background: var(--empty-cell-bg);
+  background: color-mix(in srgb, var(--text-color) 18%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
 }
 
 .progress-slider::-moz-range-thumb {

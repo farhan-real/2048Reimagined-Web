@@ -107,6 +107,7 @@
 
     isBlocked() {
       return this.engine.isMoving ||
+             !!(this.ui.theme && this.ui.theme.isOpen()) ||
              this.ui.gameoverOverlay.classList.contains('active') ||
              this.ui.settingsModal.classList.contains('active') ||
              this.ui.changelogModal.classList.contains('active') ||

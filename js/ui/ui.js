@@ -205,6 +205,7 @@
 
       requestAnimationFrame(() => {
         modalElement.classList.add('active');
+        void modalElement.offsetWidth;
         const safeFocus = modalElement.id === 'modal-exit'
           ? document.getElementById('btn-cancel-exit')
           : modalElement.id === 'modal-confirm-action'

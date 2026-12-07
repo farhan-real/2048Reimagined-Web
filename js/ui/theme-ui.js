@@ -79,6 +79,10 @@
       this.buildDropdown();
     }
 
+    isOpen() {
+      return !!(this.themeDropdownWrapper && this.themeDropdownWrapper.classList.contains('active'));
+    }
+
     setDropdownOpen(isOpen) {
       if (!this.themeDropdownWrapper) return;
       this.themeDropdownWrapper.classList.toggle('active', isOpen);
@@ -94,6 +98,14 @@
       }
     }
 
+    focusOptionAt(index) {
+      if (!this.themeDropdownList) return;
+      const items = Array.from(this.themeDropdownList.querySelectorAll('.dropdown-item'));
+      if (items.length === 0) return;
+      const wrapped = ((index % items.length) + items.length) % items.length;
+      items[wrapped].focus();
+    }
+
     setupEvents() {
       if (this.themeTriggerBtn) {
         this.themeTriggerBtn.addEventListener('click', (e) => {
@@ -101,8 +113,49 @@
           if (this.themeDropdownList && this.themeDropdownList.children.length === 0) {
             this.buildDropdown();
           }
-          const nextOpen = !(this.themeDropdownWrapper && this.themeDropdownWrapper.classList.contains('active'));
-          this.setDropdownOpen(nextOpen);
+          this.setDropdownOpen(!this.isOpen());
+        });
+
+        this.themeTriggerBtn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            e.stopPropagation();
+            if (this.themeDropdownList && this.themeDropdownList.children.length === 0) {
+              this.buildDropdown();
+            }
+            if (!this.isOpen()) this.setDropdownOpen(true);
+            const items = Array.from(this.themeDropdownList.querySelectorAll('.dropdown-item'));
+            const selectedIdx = items.findIndex(el => el.classList.contains('selected'));
+            if (selectedIdx !== -1) this.focusOptionAt(selectedIdx);
+            else this.focusOptionAt(e.key === 'ArrowUp' ? items.length - 1 : 0);
+          }
+        });
+      }
+
+      if (this.themeDropdownList) {
+        this.themeDropdownList.addEventListener('keydown', (e) => {
+          const items = Array.from(this.themeDropdownList.querySelectorAll('.dropdown-item'));
+          if (items.length === 0) return;
+          const currentItem = e.target.closest('.dropdown-item');
+          const currentIdx = currentItem ? items.indexOf(currentItem) : -1;
+
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            e.stopPropagation();
+            this.focusOptionAt(currentIdx === -1 ? 0 : currentIdx + 1);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            e.stopPropagation();
+            this.focusOptionAt(currentIdx === -1 ? items.length - 1 : currentIdx - 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            e.stopPropagation();
+            this.focusOptionAt(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            e.stopPropagation();
+            this.focusOptionAt(items.length - 1);
+          }
         });
       }
 

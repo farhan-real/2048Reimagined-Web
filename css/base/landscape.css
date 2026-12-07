@@ -28,10 +28,10 @@
     width: 100%;
     max-width: 100%;
     display: grid;
-    grid-template-columns: 21.5% 55% 21.5%;
+    grid-template-columns: minmax(145px, 1fr) minmax(420px, 2.6fr) minmax(195px, 1.05fr);
     grid-template-rows: 1fr;
     align-items: center;
-    gap: 1%;
+    gap: clamp(8px, 1vw, 14px);
     margin-bottom: 6px;
     flex-shrink: 0;
   }
@@ -105,12 +105,14 @@
     justify-content: space-between;
     align-items: center;
     margin-top: 2px;
-    gap: 2%;
+    gap: 10px;
   }
 
   body[data-orientation-mode="auto"] .action-buttons-group,
   body[data-orientation-mode="landscape"] .action-buttons-group {
-    width: 54%;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
     display: flex;
     gap: 8px;
     grid-column: auto;
@@ -119,15 +121,17 @@
 
   body[data-orientation-mode="auto"] .btn-capsule,
   body[data-orientation-mode="landscape"] .btn-capsule {
-    flex: 1;
-    padding: 8px 12px;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px clamp(8px, 1vw, 12px);
     font-size: 0.8rem;
     white-space: nowrap;
   }
 
   body[data-orientation-mode="auto"] .scores-wrapper,
   body[data-orientation-mode="landscape"] .scores-wrapper {
-    width: 44%;
+    flex: 0 0 auto;
+    width: auto;
     display: flex;
     justify-content: flex-end;
     gap: 8px;
@@ -137,8 +141,8 @@
 
   body[data-orientation-mode="auto"] .score-card,
   body[data-orientation-mode="landscape"] .score-card {
-    flex: 1;
-    min-width: 0;
+    flex: 0 0 auto;
+    min-width: 72px;
     padding: 5px 10px;
   }
 
@@ -243,7 +247,8 @@ body[data-orientation-mode="portrait"] .music-companion-card {
 }
 
 .landscape-track-card {
-  width: 90%;
+  width: 100%;
+  max-width: 280px;
   background: color-mix(in srgb, var(--accent-color) 7%, var(--card-bg));
   border: 1px solid color-mix(in srgb, var(--accent-color) 25%, var(--card-border));
   border-radius: 12px;

@@ -1,15 +1,15 @@
 {
-  "./css/base/landscape.css": "e1e95e210867",
+  "./css/base/landscape.css": "29cd0c2022bc",
   "./css/base/layout.css": "475f939ee300",
   "./css/base/variables.css": "ca5a4431dc24",
   "./css/components/board.css": "64a5345120d8",
-  "./css/components/music.css": "40f433821dc4",
+  "./css/components/music.css": "16f26b945a57",
   "./css/components/nav.css": "7598d5f3ba9b",
-  "./css/modals/modal-base.css": "fdc236d4df2d",
+  "./css/modals/modal-base.css": "b23c82afe625",
   "./css/modals/modal-info.css": "439b713fc11b",
   "./css/modals/modal-leaderboard.css": "004545aecf63",
   "./css/modals/modal-music.css": "c6c26661d656",
-  "./css/modals/modal-settings.css": "1ed47e5b7779",
+  "./css/modals/modal-settings.css": "265189ecd743",
   "./css/themes/cyber/blueprintdark.css": "a9f5d5f952d5",
   "./css/themes/cyber/blueprintlight.css": "072b164fe5f5",
   "./css/themes/cyber/cyberpunkdark.css": "8514c9e3ae78",
@@ -64,7 +64,7 @@
   "./js/audio/visualizerdata.js": "863e68d02afd",
   "./js/core/game.js": "2f273e9b6815",
   "./js/core/grid.js": "a7833b50d1c3",
-  "./js/core/input.js": "3e19ae4c2439",
+  "./js/core/input.js": "680045807500",
   "./js/core/prng.js": "5b2b07f0a273",
   "./js/core/storage.js": "dd7bb93c9f2e",
   "./js/core/tile.js": "12d64942ed88",
@@ -77,6 +77,6 @@
   "./js/ui/leaderboard-ui.js": "bf4a14651e29",
   "./js/ui/music-ui.js": "3cb9b930a65a",
   "./js/ui/settings-ui.js": "404b16a7f572",
-  "./js/ui/theme-ui.js": "8d1b55bd1ee2",
-  "./js/ui/ui.js": "f49c03699846"
+  "./js/ui/theme-ui.js": "1079cb41d2f5",
+  "./js/ui/ui.js": "db0eedf06e0b"
 }

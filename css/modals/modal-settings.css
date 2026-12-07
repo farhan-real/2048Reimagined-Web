@@ -128,7 +128,8 @@
   width: 100%;
   height: 6px;
   border-radius: 3px;
-  background: var(--empty-cell-bg);
+  background: color-mix(in srgb, var(--text-color) 18%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
 }
 
 .slider::-webkit-slider-thumb {
@@ -149,7 +150,8 @@
 .slider::-moz-range-track {
   height: 6px;
   border-radius: 3px;
-  background: var(--empty-cell-bg);
+  background: color-mix(in srgb, var(--text-color) 18%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
 }
 
 .slider::-moz-range-thumb {
