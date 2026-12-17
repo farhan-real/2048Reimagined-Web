@@ -46,11 +46,11 @@
   --t64-glow: none;
   --t64-particle: #464a50;
 
-  --t128-bg: #647000;
-  --t128-color: #ffffff;
-  --t128-border: 1px solid #414900;
-  --t128-glow: none;
-  --t128-particle: #647000;
+  --t128-bg: #dfee00;
+  --t128-color: #000000;
+  --t128-border: 2px solid #000000;
+  --t128-glow: inset 0 0 0 3px #ffffff;
+  --t128-particle: #dfee00;
 
   --t256-bg: #24262b;
   --t256-color: #ffffff;
