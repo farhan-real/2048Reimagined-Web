@@ -1,3 +1,4 @@
+// Avoid changing this vcache version unless necessary: bumping it invalidates the entire cache and reloads all files instead of only changed files.
 const CACHE_NAME = '2048-reimagined-v36';
 const PRECACHE_ASSETS = [
   './',
