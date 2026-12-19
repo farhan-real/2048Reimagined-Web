@@ -1,6 +1,6 @@
 {
   "./css/base/landscape.css": "10562c488c13",
-  "./css/base/layout.css": "48249d0068c8",
+  "./css/base/layout.css": "c5e76f69c611",
   "./css/base/variables.css": "ca5a4431dc24",
   "./css/components/board.css": "93eb0c8688af",
   "./css/components/music.css": "1ca264c6653a",
@@ -56,7 +56,7 @@
   "./icons/appicon.svg": "94b61f887267",
   "./icons/icon.svg": "5e4bb7e59768",
   "./icons/maskable.svg": "4ef0a07b9f35",
-  "./index.html": "76112e7858c6",
+  "./index.html": "209c169f961f",
   "./js/audio/music-data.js": "3f61abb5cb38",
   "./js/audio/music.js": "310757555172",
   "./js/audio/sfx.js": "9ce7ac7198b4",
@@ -78,6 +78,6 @@
   "./js/ui/leaderboard-ui.js": "bf4a14651e29",
   "./js/ui/music-ui.js": "3cb9b930a65a",
   "./js/ui/settings-ui.js": "5202ccb52114",
-  "./js/ui/theme-ui.js": "8d04eb2812d7",
+  "./js/ui/theme-ui.js": "20251c2fbb9f",
   "./js/ui/ui.js": "f49c03699846"
 }

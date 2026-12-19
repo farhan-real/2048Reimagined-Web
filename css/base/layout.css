@@ -15,6 +15,18 @@ html, body {
   overscroll-behavior: none;
 }
 
+html {
+  background-color: var(--bg-color);
+}
+
+body.booting,
+body.booting .score-card,
+body.booting .btn-capsule,
+body.booting .timer-pill,
+body.booting .tile {
+  transition: none !important;
+}
+
 body {
   background-color: var(--bg-color);
   color: var(--text-color);

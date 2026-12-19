@@ -13,6 +13,48 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="apple-touch-icon" href="icons/icon.svg">
   <title>2048 Reimagined</title>
+  <script>
+    (function() {
+      const THEME_LABELS = {
+        forestdark: 'Forest (Dark)', forestlight: 'Forest (Light)',
+        oceandark: 'Ocean (Dark)', oceanlight: 'Ocean (Light)',
+        sakuradark: 'Sakura Bloom (Dark)', sakuralight: 'Sakura Bloom (Light)',
+        autumndark: 'Autumn Maple (Dark)', autumnlight: 'Autumn Maple (Light)',
+        ukiyoe: 'Ukiyo-e',
+        nebuladark: 'Stellar Nebula (Dark)', nebulalight: 'Stellar Nebula (Light)',
+        supernovadark: 'Supernova (Dark)', supernovalight: 'Supernova (Light)',
+        retrodark: 'Retro Keeb (Dark)', retrolight: 'Retro Keeb (Light)',
+        dmgdark: 'DMG 1989 (Dark)', dmglight: 'DMG 1989 (Light)',
+        terminaldark: 'Terminal (Dark)', terminallight: 'Terminal (Light)',
+        synthwavedark: 'Synthwave (Dark)', synthwavelight: 'Synthwave (Light)',
+        cyberpunkdark: 'Cyberpunk (Dark)', cyberpunklight: 'Cyberpunk (Light)',
+        blueprintdark: 'Blueprint (Dark)', blueprintlight: 'Blueprint (Light)',
+        frutigerdark: 'Frutiger Aero (Dark)', frutigerlight: 'Frutiger Aero (Light)',
+        vectorheartdark: 'Vectorheart (Dark)', vectorheartlight: 'Vectorheart (Light)',
+        vectorstrikedark: 'Vectorstrike (Dark)', vectorstrikelight: 'Vectorstrike (Light)',
+        neondark: 'Neon Glow (Dark)', neonlight: 'Neon Glow (Light)',
+        pasteldark: 'Pastel Rainbow (Dark)', pastellight: 'Pastel Rainbow (Light)',
+        pastelpinkdark: 'Pastel Pink (Dark)', pastelpinklight: 'Pastel Pink (Light)',
+        nordicdark: 'Nordic Frost (Dark)', nordiclight: 'Nordic Frost (Light)',
+        classicdark: 'Classic Sand (Dark)', classiclight: 'Classic Sand (Light)',
+        void: 'The Void (Dark)'
+      };
+      try {
+        const ls = window.localStorage;
+        const raw = ls && ls.getItem('2048_active_state_reimagined');
+        const state = raw ? JSON.parse(raw) : null;
+        window.__bootState = state;
+        const rawTheme = state && state.currentTheme;
+        const theme = (rawTheme && Object.prototype.hasOwnProperty.call(THEME_LABELS, rawTheme)) ? rawTheme : 'neondark';
+        window.__bootTheme = { key: theme, name: THEME_LABELS[theme] };
+        const root = document.documentElement;
+        root.setAttribute('data-theme', theme);
+        root.style.colorScheme = (theme.endsWith('light') || theme === 'ukiyoe') ? 'light' : 'dark';
+        const slideSpeed = ls && ls.getItem('2048_slide_speed');
+        if (slideSpeed) root.style.setProperty('--slide-speed', slideSpeed + 'ms');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/base/variables.css">
   <link rel="stylesheet" href="css/themes/themes.css">
   <link rel="stylesheet" href="css/base/layout.css">
@@ -45,6 +87,26 @@
   </script>
 </head>
 <body data-theme="neondark" data-visualizer-mode="full" data-box-size="medium" data-orientation-mode="auto">
+  <script>
+    (function() {
+      try {
+        const b = document.body;
+        b.classList.add('booting');
+        if (window.__bootTheme) b.setAttribute('data-theme', window.__bootTheme.key);
+        const ls = window.localStorage;
+        if (!ls) return;
+        if (ls.getItem('2048_show_timer_enabled') === 'false') b.setAttribute('data-hide-timer', 'true');
+        const orient = ls.getItem('2048_orientation_mode');
+        if (orient) b.setAttribute('data-orientation-mode', orient);
+        const musicRaw = ls.getItem('2048_music_settings');
+        if (musicRaw) {
+          const m = JSON.parse(musicRaw);
+          if (m && m.visualizerMode) b.setAttribute('data-visualizer-mode', m.visualizerMode);
+          if (m && m.visualizerBoxSize) b.setAttribute('data-box-size', m.visualizerBoxSize);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <div class="app-wrapper" id="app-wrapper">
     <div class="top-outer-bar">
       <div class="brand-area">
@@ -118,6 +180,65 @@
 
     <div class="layout-spacer-bottom"></div>
   </div>
+  <script>
+    (function() {
+      try {
+        const bt = window.__bootTheme;
+        if (bt) {
+          const lbl = document.getElementById('theme-current-lbl');
+          if (lbl) lbl.textContent = bt.name;
+        }
+        const state = window.__bootState;
+        const score = (state && state.score) ? (parseInt(state.score, 10) || 0) : 0;
+        const bestStored = (window.localStorage && parseInt(window.localStorage.getItem('2048_best'), 10)) || 0;
+        const scoreEl = document.getElementById('score');
+        const bestEl = document.getElementById('best-score');
+        if (scoreEl) scoreEl.textContent = score;
+        if (bestEl) bestEl.textContent = Math.max(bestStored, score);
+        if (state && typeof state.timeSeconds === 'number' && state.timeSeconds >= 0) {
+          const timerEl = document.getElementById('game-timer');
+          if (timerEl) {
+            const total = Math.floor(state.timeSeconds);
+            const h = Math.floor(total / 3600);
+            const m = Math.floor((total % 3600) / 60);
+            const s = total % 60;
+            const mm = String(m).padStart(2, '0');
+            const ss = String(s).padStart(2, '0');
+            timerEl.textContent = h > 0 ? (h + ':' + mm + ':' + ss) : (mm + ':' + ss);
+          }
+        }
+        if (state && state.undoState) {
+          const undoBtn = document.getElementById('btn-undo');
+          if (undoBtn) undoBtn.removeAttribute('disabled');
+        }
+        const board = state && Array.isArray(state.board) ? state.board : null;
+        const tilesEl = document.getElementById('tiles-container');
+        if (board && tilesEl) {
+          const frag = document.createDocumentFragment();
+          for (let r = 0; r < 4; r++) {
+            const row = board[r];
+            if (!Array.isArray(row)) continue;
+            for (let c = 0; c < 4; c++) {
+              const val = row[c];
+              if (!val) continue;
+              const el = document.createElement('div');
+              el.className = 'tile no-transition';
+              el.style.setProperty('--row', r);
+              el.style.setProperty('--col', c);
+              el.dataset.value = val;
+              el.textContent = val;
+              const digits = String(val).length;
+              if (digits > 2) el.setAttribute('data-digits', digits);
+              frag.appendChild(el);
+            }
+          }
+          tilesEl.appendChild(frag);
+        }
+      } catch (e) {}
+      delete window.__bootState;
+      delete window.__bootTheme;
+    })();
+  </script>
 
   <div class="visualizer-box-container" aria-hidden="true"><canvas id="visualizer-box"></canvas></div>
   <canvas id="visualizer-full" aria-hidden="true"></canvas>
@@ -179,11 +300,19 @@
   <script defer src="js/core/input.js"></script>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      window.leaderboard = new window.Leaderboard();
-      window.musicEngine = new window.MusicEngine();
-      window.ui = new window.UIController();
-      window.gameEngine = new window.GameEngine(window.ui);
-      window.input = new window.InputHandler(window.gameEngine, window.ui);
+      try {
+        window.leaderboard = new window.Leaderboard();
+        window.musicEngine = new window.MusicEngine();
+        window.ui = new window.UIController();
+        window.gameEngine = new window.GameEngine(window.ui);
+        window.input = new window.InputHandler(window.gameEngine, window.ui);
+      } finally {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.body.classList.remove('booting');
+          });
+        });
+      }
       if (window.analytics) {
         window.analytics.trackInitialize(window.ui.getCurrentTheme());
       }
