@@ -232,6 +232,7 @@
   pointer-events: none;
   z-index: 20;
   display: none;
+  contain: strict;
 }
 
 #visualizer-edge-left {
@@ -244,6 +245,10 @@
 
 body[data-orientation-mode="portrait"] .music-companion-card {
   display: none !important;
+}
+
+body[data-orientation-mode="portrait"] #landscape-vinyl-disc.playing {
+  animation-play-state: paused;
 }
 
 .landscape-track-card {

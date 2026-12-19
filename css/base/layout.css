@@ -274,6 +274,10 @@ button, select, input {
   #visualizer-edge-right {
     display: none !important;
   }
+
+  #landscape-vinyl-disc.playing {
+    animation-play-state: paused;
+  }
 }
 
 body[data-orientation-mode="portrait"] #visualizer-edge-left,

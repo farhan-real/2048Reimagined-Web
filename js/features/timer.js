@@ -4,9 +4,10 @@
       this.onTick = onTick;
       this.accumulatedMs = 0;
       this.lastResumeTime = null;
-      this.timerInterval = null;
+      this.timerTimeout = null;
       this.isRunning = false;
       this.isBlockedByModal = false;
+      this.lastRenderedSec = -1;
 
       this.setupVisibilityListeners();
     }
@@ -37,10 +38,21 @@
       if (this.isRunning || this.isBlockedByModal) return;
       this.isRunning = true;
       this.lastResumeTime = performance.now();
+      this.tick(true);
+    }
 
-      if (this.timerInterval) clearInterval(this.timerInterval);
-      this.timerInterval = setInterval(() => this.tick(), 250);
-      this.tick();
+    scheduleNextTick() {
+      if (this.timerTimeout) {
+        clearTimeout(this.timerTimeout);
+        this.timerTimeout = null;
+      }
+      if (!this.isRunning) return;
+      const elapsedMs = this.getElapsedMs();
+      const waitMs = Math.max(50, 1000 - (elapsedMs % 1000) + 10);
+      this.timerTimeout = setTimeout(() => {
+        this.timerTimeout = null;
+        this.tick(false);
+      }, waitMs);
     }
 
     pause() {
@@ -50,18 +62,19 @@
         this.lastResumeTime = null;
       }
       this.isRunning = false;
-      if (this.timerInterval) {
-        clearInterval(this.timerInterval);
-        this.timerInterval = null;
+      if (this.timerTimeout) {
+        clearTimeout(this.timerTimeout);
+        this.timerTimeout = null;
       }
-      this.tick();
+      this.tick(true);
     }
 
     reset() {
       this.pause();
       this.accumulatedMs = 0;
       this.lastResumeTime = null;
-      this.tick();
+      this.lastRenderedSec = -1;
+      this.tick(true);
     }
 
     setModalBlock(blocked) {
@@ -89,14 +102,21 @@
       this.pause();
       this.accumulatedMs = Math.max(0, seconds) * 1000;
       this.lastResumeTime = null;
-      this.tick();
+      this.lastRenderedSec = -1;
+      this.tick(true);
     }
 
-    tick() {
+    tick(force = false) {
       const totalSec = this.getElapsedSeconds();
-      const formatted = this.formatTime(totalSec);
-      if (this.onTick) {
-        this.onTick(formatted, totalSec);
+      if (force || totalSec !== this.lastRenderedSec) {
+        this.lastRenderedSec = totalSec;
+        const formatted = this.formatTime(totalSec);
+        if (this.onTick) {
+          this.onTick(formatted, totalSec);
+        }
+      }
+      if (this.isRunning) {
+        this.scheduleNextTick();
       }
     }
 

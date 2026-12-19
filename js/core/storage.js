@@ -21,6 +21,7 @@
     SLIDE_HAPTIC: '2048_slide_haptic_val',
     MERGE_HAPTIC: '2048_merge_haptic_val',
     THEME_MODE: '2048_theme_mode',
+    TARGET_FPS: '2048_target_fps',
     GA_OPT_OUT: 'ga_opt_out',
     SW_VERSION: '2048_sw_version'
   };
@@ -59,6 +60,20 @@
 
     getSwVersion: () => safeStorage.getItem(KEYS.SW_VERSION),
     setSwVersion: (ver) => safeStorage.setItem(KEYS.SW_VERSION, String(ver)),
+
+    getTargetFps: () => {
+      const raw = safeStorage.getItem(KEYS.TARGET_FPS);
+      if (raw === null || raw === '' || raw === 'max') return null;
+      const parsed = parseInt(raw, 10);
+      return (!isNaN(parsed) && parsed >= 20) ? parsed : null;
+    },
+    setTargetFps: (val) => {
+      if (val === null || val === undefined || val === 'max') {
+        safeStorage.removeItem(KEYS.TARGET_FPS);
+      } else {
+        safeStorage.setItem(KEYS.TARGET_FPS, String(val));
+      }
+    },
 
     getGameState: () => {
       try {
@@ -137,6 +152,7 @@
         orientationMode: safeStorage.getItem(KEYS.ORIENTATION_MODE) || "auto",
         slideHaptic: safeStorage.getItem(KEYS.SLIDE_HAPTIC) !== null ? parseInt(safeStorage.getItem(KEYS.SLIDE_HAPTIC)) : 8,
         mergeHaptic: safeStorage.getItem(KEYS.MERGE_HAPTIC) !== null ? parseInt(safeStorage.getItem(KEYS.MERGE_HAPTIC)) : 18,
+        targetFps: storage.getTargetFps(),
         disableAnalytics: safeStorage.getItem(KEYS.GA_OPT_OUT) === "true"
       };
     },
@@ -155,6 +171,7 @@
       safeStorage.setItem(KEYS.ORIENTATION_MODE, settings.orientationMode || "auto");
       safeStorage.setItem(KEYS.SLIDE_HAPTIC, settings.slideHaptic);
       safeStorage.setItem(KEYS.MERGE_HAPTIC, settings.mergeHaptic);
+      if ('targetFps' in settings) storage.setTargetFps(settings.targetFps);
       safeStorage.setItem(KEYS.GA_OPT_OUT, settings.disableAnalytics ? "true" : "false");
     }
   };

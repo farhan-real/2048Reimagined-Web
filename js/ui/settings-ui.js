@@ -34,6 +34,10 @@
       this.settingsBarsSlider = document.getElementById('slider-settings-visualizer-bars');
       this.lblSettingsBars = document.getElementById('lbl-settings-visualizer-bars');
       this.settingsBoxCard = document.getElementById('card-settings-box-size');
+
+      this.targetFpsSlider = document.getElementById('slider-target-fps');
+      this.lblTargetFps = document.getElementById('lbl-target-fps');
+      this.subtextTargetFps = document.getElementById('subtext-target-fps');
     }
 
     setupEvents() {
@@ -44,9 +48,49 @@
 
       if (this.sfxVolumeSlider) this.sfxVolumeSlider.addEventListener('input', () => this.updateSfxVolume());
       if (this.musicVolumeSlider) this.musicVolumeSlider.addEventListener('input', () => this.updateMusicVolume());
+      this.setupTargetFpsSlider();
 
       this.setupOrientationTabs();
       this.setupHapticTabs();
+    }
+
+    setupTargetFpsSlider() {
+      if (!this.targetFpsSlider) return;
+      const syncBounds = (hz) => {
+        this.targetFpsSlider.min = '20';
+        this.targetFpsSlider.max = String(hz);
+        const saved = window.storage && typeof window.storage.getTargetFps === 'function'
+          ? window.storage.getTargetFps()
+          : null;
+        const val = (saved === null || saved >= hz) ? hz : Math.max(20, saved);
+        this.targetFpsSlider.value = String(val);
+        this.updateTargetFpsLabel(val, hz);
+      };
+
+      if (window.frameController) {
+        window.frameController.onDetect((hz) => syncBounds(hz));
+      }
+
+      this.targetFpsSlider.addEventListener('input', () => {
+        const fc = window.frameController;
+        const maxHz = fc ? fc.getDetectedHz() : 60;
+        const val = Math.max(20, Math.min(maxHz, parseInt(this.targetFpsSlider.value, 10) || maxHz));
+        this.updateTargetFpsLabel(val, maxHz);
+        if (fc) fc.setTargetFps(val >= maxHz ? null : val);
+      });
+    }
+
+    updateTargetFpsLabel(val, maxHz) {
+      if (this.lblTargetFps) {
+        if (val >= maxHz) this.lblTargetFps.textContent = `Max (${maxHz} FPS)`;
+        else if (val <= 24) this.lblTargetFps.textContent = `Eco (${val} FPS)`;
+        else this.lblTargetFps.textContent = `${val} FPS`;
+      }
+      if (this.subtextTargetFps) {
+        this.subtextTargetFps.textContent = val >= maxHz
+          ? `Display rate: ${maxHz} FPS. Lower values skip extra frames to save battery.`
+          : `Display rate: ${maxHz} FPS. Sleeps between frames once ${val} FPS is met.`;
+      }
     }
 
     setupVisualizerSettings() {
@@ -228,6 +272,17 @@
         this.updateBarsLabel(bars);
       }
 
+      if (this.targetFpsSlider) {
+        const fc = window.frameController;
+        const maxHz = fc ? fc.getDetectedHz() : 60;
+        this.targetFpsSlider.max = String(maxHz);
+        const savedFps = s.targetFps;
+        const fpsVal = (savedFps === null || savedFps === undefined || savedFps >= maxHz) ? maxHz : Math.max(20, savedFps);
+        this.targetFpsSlider.value = String(fpsVal);
+        this.updateTargetFpsLabel(fpsVal, maxHz);
+        if (fc) fc.setTargetFps(fpsVal >= maxHz ? null : fpsVal);
+      }
+
       const mode = m.visualizerMode || "full";
       const modeGroup = document.getElementById('group-settings-visualizer-mode');
       if (modeGroup) {
@@ -288,6 +343,9 @@
 
     save() {
       const disableAnalytics = this.disableAnalyticsCheckbox ? this.disableAnalyticsCheckbox.checked : false;
+      const maxHz = window.frameController ? window.frameController.getDetectedHz() : 60;
+      const rawFps = this.targetFpsSlider ? parseInt(this.targetFpsSlider.value, 10) : maxHz;
+      const targetFps = (isNaN(rawFps) || rawFps >= maxHz) ? null : Math.max(20, rawFps);
       window.storage.saveSettings({
         slideSpeed: this.slideSlider.value,
         partLife: this.partLifeSlider.value,
@@ -302,8 +360,10 @@
         orientationMode: this.orientationMode,
         slideHaptic: this.slideHapticVal,
         mergeHaptic: this.mergeHapticVal,
+        targetFps,
         disableAnalytics
       });
+      if (window.frameController) window.frameController.setTargetFps(targetFps);
       if (window.sound) window.sound.enabled = this.soundCheckbox.checked;
       this.applyTimerVisibility();
       this.applyOrientation(this.orientationMode);

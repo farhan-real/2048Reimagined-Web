@@ -32,6 +32,10 @@
   .vinyl-disc.playing {
     animation-play-state: running;
   }
+
+  #modal-music:not(.active) .vinyl-disc.playing {
+    animation-play-state: paused;
+  }
 }
 
 .disc-center {
@@ -167,6 +171,7 @@
   pointer-events: none;
   z-index: 5;
   display: none;
+  contain: strict;
 }
 
 [data-visualizer-mode="full"] #visualizer-full {

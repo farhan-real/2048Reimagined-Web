@@ -91,13 +91,17 @@
     }
 
     hasMovesAvailable() {
-      if (this.vacantCells().length > 0) return true;
+      for (let r = 0; r < this.size; r++) {
+        const row = this.cells[r];
+        for (let c = 0; c < this.size; c++) {
+          if (row[c] === null) return true;
+        }
+      }
       for (let r = 0; r < this.size; r++) {
         for (let c = 0; c < this.size; c++) {
           const tile = this.cells[r][c];
-          if (!tile) continue;
-          if (r < this.size - 1 && this.cells[r + 1][c] && this.cells[r + 1][c].value === tile.value) return true;
-          if (c < this.size - 1 && this.cells[r][c + 1] && this.cells[r][c + 1].value === tile.value) return true;
+          if (r < this.size - 1 && this.cells[r + 1][c].value === tile.value) return true;
+          if (c < this.size - 1 && this.cells[r][c + 1].value === tile.value) return true;
         }
       }
       return false;

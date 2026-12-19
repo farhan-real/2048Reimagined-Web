@@ -44,12 +44,15 @@
       }
 
       this.element.classList.remove('tile-new', 'tile-merged');
-      void this.element.offsetWidth;
-      this.element.classList.add('tile-merged');
+      requestAnimationFrame(() => {
+        if (this.element.isConnected) {
+          this.element.classList.add('tile-merged');
+        }
+      });
 
       setTimeout(() => {
         this.element.classList.remove('tile-merged');
-      }, 170);
+      }, 190);
     }
 
     destroy() {

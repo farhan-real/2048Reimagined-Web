@@ -1,5 +1,5 @@
 // Avoid changing this vcache version unless necessary: bumping it invalidates the entire cache and reloads all files instead of only changed files.
-const CACHE_NAME = '2048-reimagined-v36';
+const CACHE_NAME = '2048-reimagined-v37';
 const PRECACHE_ASSETS = [
   './',
   'index.html',
@@ -61,6 +61,7 @@ const PRECACHE_ASSETS = [
   'css/themes/space/supernovadark.css',
   'css/themes/space/supernovalight.css',
   'js/core/storage.js',
+  'js/core/framerate.js',
   'js/core/prng.js',
   'js/core/tile.js',
   'js/core/grid.js',

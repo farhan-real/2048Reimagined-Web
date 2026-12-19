@@ -288,6 +288,9 @@
       if (this.themeCurrentLbl) this.themeCurrentLbl.textContent = info.name;
       document.body.setAttribute('data-theme', themeKey);
       document.documentElement.style.colorScheme = (info.mode === 'light' || themeKey === 'ukiyoe') ? 'light' : 'dark';
+      if (window.gameEngine && typeof window.gameEngine.invalidateParticleColors === 'function') {
+        window.gameEngine.invalidateParticleColors();
+      }
       this.buildDropdown();
       if (this.onThemeChange) this.onThemeChange(themeKey);
     }

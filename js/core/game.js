@@ -12,6 +12,8 @@
       this.isMoving = false;
       this.gameOverLeaderboardId = null;
       this.pendingCompletedGame = null;
+      this.particleColorCache = new Map();
+      this.accentColorCache = null;
 
       this.tilesContainer = document.getElementById('tiles-container');
       this.particles = new window.ParticleEngine();
@@ -60,6 +62,23 @@
           this.ui.triggerHaptic(this.ui.getSlideHaptic());
         }
       });
+    }
+
+    invalidateParticleColors() {
+      this.particleColorCache.clear();
+      this.accentColorCache = null;
+    }
+
+    getParticleColor(value) {
+      let color = this.particleColorCache.get(value);
+      if (color) return color;
+      const style = getComputedStyle(document.body);
+      if (!this.accentColorCache) {
+        this.accentColorCache = style.getPropertyValue('--accent-color').trim() || '#00f0ff';
+      }
+      color = style.getPropertyValue(`--t${value}-particle`).trim() || this.accentColorCache;
+      this.particleColorCache.set(value, color);
+      return color;
     }
 
     spawnTile() {
@@ -208,6 +227,7 @@
       let moved = false;
       let scoreGained = 0;
       const burstPoints = [];
+      const pendingMerges = [];
 
       this.grid.forEach(tile => { if (tile) tile.mergedThisTurn = false; });
 
@@ -230,12 +250,7 @@
             const newValue = tile.value * 2;
             scoreGained += newValue;
             burstPoints.push({ r: next.row, c: next.col, val: newValue });
-
-            const slideSpeed = this.ui.getSlideSpeed();
-            setTimeout(() => {
-              tile.destroy();
-              next.updateValue(newValue);
-            }, slideSpeed);
+            pendingMerges.push({ oldTile: tile, targetTile: next, newValue });
             moved = true;
           } else if (positions.farthest.r !== r || positions.farthest.c !== c) {
             this.grid.set(r, c, null);
@@ -259,16 +274,19 @@
 
         const slideSpeed = this.ui.getSlideSpeed();
         setTimeout(() => {
+          for (let i = 0; i < pendingMerges.length; i++) {
+            const m = pendingMerges[i];
+            m.oldTile.destroy();
+            m.targetTile.updateValue(m.newValue);
+          }
           if (scoreGained > 0) {
             this.score += scoreGained;
             this.updateScoreUI(scoreGained);
             this.ui.triggerHaptic(this.ui.getMergeHaptic());
             if (window.sound) window.sound.playMerge();
 
-            const style = getComputedStyle(document.body);
             burstPoints.forEach(pt => {
-              const particleColor = style.getPropertyValue(`--t${pt.val}-particle`).trim() || 'var(--accent-color)';
-              this.particles.spawnMergeBurst(pt.c, pt.r, particleColor);
+              this.particles.spawnMergeBurst(pt.c, pt.r, this.getParticleColor(pt.val));
             });
           }
 
