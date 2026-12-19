@@ -48,8 +48,8 @@
 
   --t128-bg: #ff142b;
   --t128-color: #ffffff;
-  --t128-border: 2px solid #000000;
-  --t128-glow: inset 0 0 0 3px #ffffff;
+  --t128-border: 1px solid #d10018;
+  --t128-glow: none;
   --t128-particle: #ff142b;
 
   --t256-bg: #24262b;
